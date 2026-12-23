@@ -1,0 +1,22 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GELATO</title><link rel="stylesheet" href="style.css"><header><h1>GELATO</h1><select id="lang" onchange="setLang(this.value)"><option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option></select></header><div id="demo" data-t="demo"></div>
+<main><div class="grid" id="menu"></div><h2 data-t="table"></h2><div id="tables"></div>
+<input id="name" maxlength="30"><h2 id="total"></h2><button id="send" data-t="send" onclick="send()"></button></main>
+<div id="toast"></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script><script src="app.js"></script>
+<script>
+const cart={};let table=null,busy=[],sending=false;
+function add(id,d){cart[id]=Math.max(0,(cart[id]||0)+d);render()}
+function render(){
+ $('#name').placeholder=t('name');
+ $('#menu').innerHTML=MENU.map(([id,e,p])=>`<div class="card"><div class="emoji">${e}</div><b>${pname(id)}</b><p>${p} DZD</p><button onclick="add('${id}',-1)">−</button> ${cart[id]||0} <button onclick="add('${id}',1)">+</button></div>`).join('');
+ $('#tables').innerHTML=[1,2,3,4,5,6,7,8].map(n=>`<button class="${n===table?'on':''}" ${busy.includes(n)?'disabled':''} onclick="table=${n};render()">${n}</button>`).join('');
+ $('#total').textContent=t('total')+': '+MENU.reduce((s,m)=>s+m[2]*(cart[m[0]]||0),0)+' DZD'}
+async function refresh(){try{busy=await api.busy();if(busy.includes(table))table=null;render()}catch{toast(t('err'))}}
+async function send(){
+ const items=Object.entries(cart).filter(([,q])=>q).map(([id,q])=>({id,q}));
+ if(!items.length||!table)return toast(t('empty'));
+ if(sending)return;sending=true;$('#send').disabled=true;
+ try{const n=await api.place(table,$('#name').value,items);for(const k in cart)delete cart[k];table=null;alert('✅ '+t('done')+' '+n)}
+ catch(e){toast(t(e.code==='23505'?'busy':'err'))}
+ sending=false;$('#send').disabled=false;refresh()}
+$('#lang').value=lang;applyLang();render();refresh();setInterval(refresh,5000);
+</script>

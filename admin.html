@@ -1,0 +1,26 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GELATO</title><link rel="stylesheet" href="style.css"><header><h1>GELATO</h1><select id="lang" onchange="setLang(this.value)"><option value="ar">العربية</option><option value="fr">Français</option><option value="en">English</option></select></header><div id="demo" data-t="demo"></div>
+<main><form id="login" onsubmit="login(event)"><h2 data-t="login"></h2><input id="email" type="email" placeholder="email"><input id="pass" type="password" placeholder="password / PIN" required><button data-t="enter"></button></form>
+<div id="dash" hidden><button onclick="muted=!muted;this.classList.toggle('on',muted)">🔇 <span data-t="mute"></span></button><h2 id="stats"></h2><div class="grid" id="orders"></div></div></main>
+<div id="receipt"></div>
+<div id="toast"></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script><script src="app.js"></script>
+<script>
+let orders=[],muted=false,last=null,logged=false,ac;
+const NEXT={new:'accepted',accepted:'preparing',preparing:'ready',ready:'delivered'};
+async function login(e){e.preventDefault();ac=new AudioContext();
+ if(sb){const{error}=await sb.auth.signInWithPassword({email:$('#email').value,password:$('#pass').value});if(error)return toast(error.message);
+  sb.channel('o').on('postgres_changes',{event:'*',schema:'public',table:'orders'},refresh).subscribe()}
+ else if($('#pass').value!=='1234')return toast('PIN: 1234');
+ logged=true;$('#login').hidden=true;$('#dash').hidden=false;refresh();setInterval(refresh,5000);addEventListener('storage',refresh)}
+function beep(){if(muted)return;const o=ac.createOscillator();o.connect(ac.destination);o.frequency.value=880;o.start();o.stop(ac.currentTime+.3)}
+async function refresh(){try{orders=await api.list()}catch{return toast(t('err'))}
+ const top=orders[0]?.id||0;if(last!==null&&top>last){beep();toast(t('new')+' #'+top)}last=top;render()}
+const lines=o=>o.items.map(i=>`<div>${i.q} × ${pname(i.id)} — ${i.q*i.price}</div>`).join('');
+function render(){if(!logged)return;
+ const today=orders.filter(o=>o.status==='delivered'&&new Date(o.created_at).toDateString()===new Date().toDateString());
+ $('#stats').textContent=t('rev')+': '+today.reduce((s,o)=>s+o.total,0)+' DZD';
+ $('#orders').innerHTML=orders.map(o=>`<div class="card"><h3>#${o.id} | 🪑 ${o.table_no}</h3><small>${esc(o.name)} ${new Date(o.created_at).toLocaleTimeString()}</small>${lines(o)}<b>${o.total} DZD</b><p>${t(o.status)}</p>${NEXT[o.status]?`<button onclick="move(${o.id},'${NEXT[o.status]}')">${t(NEXT[o.status])} ✔</button><button onclick="move(${o.id},'cancelled')">✖ ${t('cancelled')}</button>`:''}<button onclick="receipt(${o.id})">🖨 ${t('print')}</button></div>`).join('')||t('none')}
+async function move(id,s){try{await api.set(id,s)}catch{toast(t('err'))}refresh()}
+function receipt(id){const o=orders.find(x=>x.id===id);
+ $('#receipt').innerHTML=`<h2>GELATO</h2>#${o.id} — 🪑 ${o.table_no}<br>${new Date(o.created_at).toLocaleString()}<hr>${lines(o)}<hr><b>${o.total} DZD</b><br>CASH PAYMENT`;print()}
+$('#lang').value=lang;applyLang();
+</script>

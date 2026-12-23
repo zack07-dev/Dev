@@ -1,0 +1,14 @@
+body{margin:0;font-family:system-ui,Tahoma,sans-serif;background:#FFF4E8;color:#351B27}
+header{display:flex;justify-content:space-between;align-items:center;padding:16px;background:#351B27;color:#FFF4E8}
+h1{margin:0;letter-spacing:2px}main{max-width:900px;margin:auto;padding:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.card{background:#fff;border-radius:20px;padding:16px;text-align:center;box-shadow:0 6px 18px #351b2718}
+.emoji{font-size:56px}
+button,input,select{font:inherit;border-radius:12px;border:1px solid #D8A45B;padding:10px 14px;margin:4px}
+button{background:#F26B82;border:0;color:#351B27;font-weight:700;cursor:pointer;transition:transform .15s}
+button:active{transform:scale(.92)}button:disabled{opacity:.35}button.on{background:#A7C98B}
+#toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,200px);background:#17131A;color:#fff;padding:14px 22px;border-radius:14px;transition:.3s}
+#toast.show{transform:translate(-50%,0)}
+#demo{background:#D8A45B;text-align:center;padding:6px}[hidden]{display:none!important}
+#receipt{display:none}
+@media print{body>*{display:none!important}body>#receipt{display:block!important;width:72mm;color:#000;font:13px monospace}@page{size:80mm auto;margin:4mm}}
